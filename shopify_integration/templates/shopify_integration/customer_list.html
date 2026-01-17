@@ -1,0 +1,105 @@
+{% extends 'shopify_integration/base.html' %}
+
+{% block title %}Customers - Shopify Integration{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>👥 Customers from Shopify (Real-Time)</h2>
+</div>
+
+<div style="background-color: #d1ecf1; padding: 15px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #bee5eb;">
+    <strong>🔄 Real-Time Data:</strong> All customer data is fetched directly from Shopify on every page load. You're always seeing the latest information!
+</div>
+
+<!-- Search Section -->
+<div style="background-color: #f8f9fa; padding: 20px; border-radius: 4px; margin-bottom: 20px;">
+    <form method="get" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: end;">
+        <div style="flex: 1; min-width: 300px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px;">Search Customers</label>
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search by name or email..." 
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+        </div>
+        
+        <div>
+            <button type="submit" style="padding: 10px 24px; background-color: #5c6ac4; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                🔍 Search
+            </button>
+            <a href="{% url 'customer_list' %}" style="display: inline-block; padding: 10px 24px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px; margin-left: 5px;">
+                Clear
+            </a>
+        </div>
+    </form>
+</div>
+
+{% if customers %}
+    <p style="margin-bottom: 20px; color: #666;">
+        <strong>{{ customers|length }}</strong> customer(s) found from Shopify
+    </p>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr style="background-color: #5c6ac4; color: white;">
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">ID</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Name</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Email</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Phone</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Orders</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Total Spent</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Status</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr style="border-bottom: 1px solid #ddd; {% if forloop.counter|divisibleby:2 %}background-color: #f9f9f9;{% endif %}">
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        {% if customer.shopify_id %}
+                            <code style="background-color: #d4edda; color: #155724; padding: 2px 6px; border-radius: 3px; font-size: 12px;">{{ customer.shopify_id }}</code>
+                        {% else %}
+                            <span style="color: #999;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <strong>{{ customer.full_name }}</strong>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        {{ customer.email }}
+                        {% if customer.verified_email %}
+                            <span style="color: green; font-size: 12px;">✓</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">{{ customer.phone|default:"—" }}</td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <strong>{{ customer.orders_count }}</strong> orders
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <strong style="color: #28a745;">${{ customer.total_spent }}</strong>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <span style="padding: 4px 8px; border-radius: 3px; font-size: 12px; font-weight: bold;
+                            {% if customer.state == 'enabled' %}background-color: #d4edda; color: #155724;
+                            {% elif customer.state == 'disabled' %}background-color: #f8d7da; color: #721c24;
+                            {% else %}background-color: #fff3cd; color: #856404;{% endif %}">
+                            {{ customer.get_state_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <a href="{% url 'customer_detail' customer.pk %}" style="color: #5c6ac4; text-decoration: none; font-weight: bold;">View Details →</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div style="padding: 40px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; text-align: center;">
+        <p style="font-size: 18px; margin-bottom: 10px;"><strong>No customers found.</strong></p>
+        <p>No customers match your search criteria.</p>
+    </div>
+{% endif %}
+
+<div style="margin-top: 30px;">
+    <a href="{% url 'home' %}" style="display: inline-block; padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px;">← Back to Home</a>
+</div>
+{% endblock %}

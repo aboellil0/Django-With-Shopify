@@ -1,0 +1,93 @@
+{% extends 'shopify_integration/base.html' %}
+
+{% block title %}Home - Shopify Integration{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 40px;">
+    <h1 style="color: #5c6ac4; margin-bottom: 10px;">🛍️ Shopify Integration Dashboard</h1>
+    <p style="color: #666; font-size: 18px;">Real-Time Data from Your Shopify Store</p>
+</div>
+
+<div style="background-color: #d1ecf1; padding: 15px; border-radius: 4px; margin-bottom: 30px; border: 1px solid #bee5eb; text-align: center;">
+    <strong>🔄 Live Updates:</strong> All statistics are fetched directly from Shopify in real-time. No manual syncing required!
+</div>
+
+<!-- Statistics Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px;">
+    <!-- Products Card -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0; font-size: 16px; opacity: 0.9;">Total Products</h3>
+            <span style="font-size: 30px;">📦</span>
+        </div>
+        <p style="font-size: 36px; font-weight: bold; margin: 0;">{{ product_count }}</p>
+        <p style="margin: 10px 0 0 0; opacity: 0.9; font-size: 14px;">{{ active_products }} active</p>
+        <a href="{% url 'product_list' %}" style="display: inline-block; margin-top: 15px; color: white; text-decoration: none; border: 1px solid white; padding: 8px 16px; border-radius: 4px; font-size: 14px;">
+            View Products →
+        </a>
+    </div>
+
+    <!-- Customers Card -->
+    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0; font-size: 16px; opacity: 0.9;">Total Customers</h3>
+            <span style="font-size: 30px;">👥</span>
+        </div>
+        <p style="font-size: 36px; font-weight: bold; margin: 0;">{{ customer_count }}</p>
+        <p style="margin: 10px 0 0 0; opacity: 0.9; font-size: 14px;">From Shopify store</p>
+        <a href="{% url 'customer_list' %}" style="display: inline-block; margin-top: 15px; color: white; text-decoration: none; border: 1px solid white; padding: 8px 16px; border-radius: 4px; font-size: 14px;">
+            View Customers →
+        </a>
+    </div>
+
+    <!-- Orders Card -->
+    <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0; font-size: 16px; opacity: 0.9;">Total Orders</h3>
+            <span style="font-size: 30px;">📋</span>
+        </div>
+        <p style="font-size: 36px; font-weight: bold; margin: 0;">{{ order_count }}</p>
+        <p style="margin: 10px 0 0 0; opacity: 0.9; font-size: 14px;">{{ pending_orders }} pending fulfillment</p>
+        <a href="{% url 'order_list' %}" style="display: inline-block; margin-top: 15px; color: white; text-decoration: none; border: 1px solid white; padding: 8px 16px; border-radius: 4px; font-size: 14px;">
+            View Orders →
+        </a>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="background-color: #f8f9fa; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+    <h2 style="color: #5c6ac4; margin-bottom: 20px;">⚡ Quick Actions</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <a href="{% url 'product_list' %}" style="display: block; padding: 20px; background-color: white; border: 2px solid #5c6ac4; border-radius: 8px; text-decoration: none; text-align: center; transition: transform 0.2s;">
+            <span style="font-size: 30px; display: block; margin-bottom: 10px;">📦</span>
+            <strong style="color: #5c6ac4; font-size: 16px;">Manage Products</strong>
+        </a>
+        
+        <a href="{% url 'customer_list' %}" style="display: block; padding: 20px; background-color: white; border: 2px solid #5c6ac4; border-radius: 8px; text-decoration: none; text-align: center; transition: transform 0.2s;">
+            <span style="font-size: 30px; display: block; margin-bottom: 10px;">👥</span>
+            <strong style="color: #5c6ac4; font-size: 16px;">View Customers</strong>
+        </a>
+        
+        <a href="{% url 'order_list' %}" style="display: block; padding: 20px; background-color: white; border: 2px solid #5c6ac4; border-radius: 8px; text-decoration: none; text-align: center; transition: transform 0.2s;">
+            <span style="font-size: 30px; display: block; margin-bottom: 10px;">📋</span>
+            <strong style="color: #5c6ac4; font-size: 16px;">Process Orders</strong>
+        </a>
+        
+        <a href="{% url 'merchant_add_product' %}" style="display: block; padding: 20px; background-color: white; border: 2px solid #28a745; border-radius: 8px; text-decoration: none; text-align: center; transition: transform 0.2s;">
+            <span style="font-size: 30px; display: block; margin-bottom: 10px;">➕</span>
+            <strong style="color: #28a745; font-size: 16px;">Add New Product</strong>
+        </a>
+    </div>
+</div>
+
+<!-- Features Info -->
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px;">
+    <h2 style="margin-bottom: 20px;">✨ Real-Time Integration Features</h2>
+    <ul style="line-height: 2; font-size: 16px;">
+        <li>🔄 <strong>Live Data Sync</strong> - All data fetched directly from Shopify in real-time</li>
+        <li>📊 <strong>Instant Updates</strong> - See changes immediately without manual sync</li>
+        <li>🎯 <strong>Two-Way Sync</strong> - Edit products and sync back to Shopify automatically</li>
+        <li>🛡️ <strong>Always Accurate</strong> - No stale data, always up-to-date information</li>
+    </ul>
+</div>
+{% endblock %}

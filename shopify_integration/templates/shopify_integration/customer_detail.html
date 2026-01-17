@@ -1,0 +1,139 @@
+{% extends 'shopify_integration/base.html' %}
+
+{% block title %}Customer Details - {{ customer.full_name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'customer_list' %}" style="color: #5c6ac4; text-decoration: none;">← Back to Customers</a>
+</div>
+
+<h2 style="margin-bottom: 20px;">👤 Customer Details</h2>
+
+<!-- Customer Information Card -->
+<div style="background-color: #f8f9fa; padding: 30px; border-radius: 8px; margin-bottom: 30px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div>
+            <h3 style="color: #5c6ac4; margin-bottom: 10px;">Basic Information</h3>
+            <p><strong>Name:</strong> {{ customer.full_name }}</p>
+            <p><strong>Email:</strong> {{ customer.email }}
+                {% if customer.verified_email %}
+                    <span style="color: green;">✓ Verified</span>
+                {% else %}
+                    <span style="color: orange;">✗ Not Verified</span>
+                {% endif %}
+            </p>
+            <p><strong>Phone:</strong> {{ customer.phone|default:"Not provided" }}</p>
+            <p><strong>Shopify ID:</strong> 
+                {% if customer.shopify_id %}
+                    <code style="background-color: #d4edda; color: #155724; padding: 2px 6px; border-radius: 3px;">{{ customer.shopify_id }}</code>
+                {% else %}
+                    <span style="color: #999;">—</span>
+                {% endif %}
+            </p>
+        </div>
+        
+        <div>
+            <h3 style="color: #5c6ac4; margin-bottom: 10px;">Order Statistics</h3>
+            <p><strong>Total Orders:</strong> {{ customer.orders_count }}</p>
+            <p><strong>Total Spent:</strong> <span style="color: #28a745; font-size: 20px; font-weight: bold;">${{ customer.total_spent }}</span></p>
+            <p><strong>Last Order:</strong> {{ customer.last_order_date|date:"M d, Y"|default:"Never" }}</p>
+        </div>
+        
+        <div>
+            <h3 style="color: #5c6ac4; margin-bottom: 10px;">Status & Settings</h3>
+            <p><strong>Status:</strong> 
+                <span style="padding: 4px 8px; border-radius: 3px; font-size: 12px; font-weight: bold;
+                    {% if customer.state == 'enabled' %}background-color: #d4edda; color: #155724;
+                    {% elif customer.state == 'disabled' %}background-color: #f8d7da; color: #721c24;
+                    {% else %}background-color: #fff3cd; color: #856404;{% endif %}">
+                    {{ customer.get_state_display }}
+                </span>
+            </p>
+            <p><strong>Tax Exempt:</strong> {{ customer.tax_exempt|yesno:"Yes,No" }}</p>
+            <p><strong>Member Since:</strong> {{ customer.created_at|date:"M d, Y" }}</p>
+        </div>
+    </div>
+    
+    {% if customer.tags %}
+    <div style="margin-top: 20px;">
+        <h3 style="color: #5c6ac4; margin-bottom: 10px;">Tags</h3>
+        <div>
+            {% for tag in customer.get_tags_list %}
+                <span style="display: inline-block; background-color: #e9ecef; padding: 4px 12px; border-radius: 15px; margin: 2px; font-size: 13px;">{{ tag }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if customer.notes %}
+    <div style="margin-top: 20px;">
+        <h3 style="color: #5c6ac4; margin-bottom: 10px;">Notes</h3>
+        <p style="background-color: white; padding: 15px; border-radius: 4px; border: 1px solid #dee2e6;">{{ customer.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Customer Orders -->
+<h3 style="margin-bottom: 20px;">📦 Order History</h3>
+
+{% if orders %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #5c6ac4; color: white;">
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Order #</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Date</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Payment Status</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Fulfillment</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Total</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr style="border-bottom: 1px solid #ddd; {% if forloop.counter|divisibleby:2 %}background-color: #f9f9f9;{% endif %}">
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <strong>#{{ order.order_number }}</strong>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">{{ order.created_at|date:"M d, Y" }}</td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <span style="padding: 4px 8px; border-radius: 3px; font-size: 11px; font-weight: bold;
+                            {% if order.financial_status == 'paid' %}background-color: #d4edda; color: #155724;
+                            {% elif order.financial_status == 'pending' %}background-color: #fff3cd; color: #856404;
+                            {% else %}background-color: #f8d7da; color: #721c24;{% endif %}">
+                            {{ order.get_financial_status_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        {% if order.fulfillment_status %}
+                            <span style="padding: 4px 8px; border-radius: 3px; font-size: 11px; font-weight: bold;
+                                {% if order.fulfillment_status == 'fulfilled' %}background-color: #d4edda; color: #155724;
+                                {% elif order.fulfillment_status == 'unfulfilled' %}background-color: #f8d7da; color: #721c24;
+                                {% else %}background-color: #fff3cd; color: #856404;{% endif %}">
+                                {{ order.get_fulfillment_status_display }}
+                            </span>
+                        {% else %}
+                            <span style="color: #999;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <strong>${{ order.total_price }}</strong>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <a href="{% url 'order_detail' order.pk %}" style="color: #5c6ac4; text-decoration: none; font-weight: bold;">View →</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div style="padding: 30px; background-color: #f8f9fa; border-radius: 4px; text-align: center;">
+        <p style="color: #666;">This customer hasn't placed any orders yet.</p>
+    </div>
+{% endif %}
+
+<div style="margin-top: 30px;">
+    <a href="{% url 'customer_list' %}" style="display: inline-block; padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px;">← Back to Customers</a>
+</div>
+{% endblock %}

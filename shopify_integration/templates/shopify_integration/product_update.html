@@ -1,0 +1,77 @@
+{% extends 'shopify_integration/base.html' %}
+
+{% block title %}Update Product - Shopify Integration{% endblock %}
+
+{% block content %}
+<h2>Update Product Description</h2>
+<p style="color: #666; margin-bottom: 30px;">Use this form to update a product's description via GraphQL mutation.</p>
+
+<form method="post" style="max-width: 600px;">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 20px;">
+        <label for="product_id" style="display: block; margin-bottom: 8px; font-weight: bold;">Product ID:</label>
+        <input 
+            type="text" 
+            id="product_id" 
+            name="product_id" 
+            required 
+            placeholder="e.g., 1234567890 or gid://shopify/Product/1234567890"
+            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+        >
+        <small style="color: #666; display: block; margin-top: 5px;">
+            Enter the numeric product ID (you can find it in the Product List page) or the full global ID.
+        </small>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label for="description" style="display: block; margin-bottom: 8px; font-weight: bold;">New Description (HTML):</label>
+        <textarea 
+            id="description" 
+            name="description" 
+            rows="8" 
+            required 
+            placeholder="Enter the new product description. You can use HTML tags like <p>, <strong>, <em>, etc."
+            style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; font-family: monospace;"
+        ></textarea>
+        <small style="color: #666; display: block; margin-top: 5px;">
+            HTML is supported. For example: <code>&lt;p&gt;This is a &lt;strong&gt;great&lt;/strong&gt; product!&lt;/p&gt;</code>
+        </small>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <button 
+            type="submit" 
+            style="padding: 12px 24px; background-color: #5c6ac4; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold;"
+        >
+            Update Product
+        </button>
+        <a 
+            href="{% url 'product_list' %}" 
+            style="display: inline-block; padding: 12px 24px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px; margin-left: 10px;"
+        >
+            Cancel
+        </a>
+    </div>
+</form>
+
+<div style="margin-top: 40px; padding: 20px; background-color: #f0f4ff; border-left: 4px solid #5c6ac4; border-radius: 4px;">
+    <h4>📝 How to use this form:</h4>
+    <ol style="line-height: 2; margin-left: 20px; margin-top: 10px;">
+        <li>Go to the <a href="{% url 'product_list' %}" style="color: #5c6ac4;">Product List</a> page to find a product ID</li>
+        <li>Copy the Product ID from the table (it's shown in the ID column)</li>
+        <li>Paste it into the "Product ID" field above</li>
+        <li>Enter the new description (HTML formatting is supported)</li>
+        <li>Click "Update Product" to save the changes</li>
+    </ol>
+</div>
+
+<div style="margin-top: 20px; padding: 20px; background-color: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px;">
+    <h4>⚠️ Important Notes:</h4>
+    <ul style="line-height: 2; margin-left: 20px; margin-top: 10px;">
+        <li>Make sure your Shopify access token has <code>write_products</code> scope</li>
+        <li>The description will be updated immediately in your Shopify store</li>
+        <li>This operation uses the <code>productUpdate</code> GraphQL mutation</li>
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'shopify_integration/base.html' %}
+
+{% block title %}Orders - Shopify Integration{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>📦 Orders from Shopify (Real-Time)</h2>
+</div>
+
+<div style="background-color: #d1ecf1; padding: 15px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #bee5eb;">
+    <strong>🔄 Real-Time Data:</strong> All order data is fetched directly from Shopify on every page load. You're always seeing the latest information!
+</div>
+
+<!-- Filter Section -->
+<div style="background-color: #f8f9fa; padding: 20px; border-radius: 4px; margin-bottom: 20px;">
+    <form method="get" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: end;">
+        <div style="min-width: 150px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px;">Payment Status</label>
+            <select name="financial_status" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">All Status</option>
+                {% for value, label in financial_status_choices %}
+                    <option value="{{ value }}" {% if financial_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px;">Fulfillment Status</label>
+            <select name="fulfillment_status" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">All Status</option>
+                {% for value, label in fulfillment_status_choices %}
+                    <option value="{{ value }}" {% if fulfillment_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div>
+            <button type="submit" style="padding: 8px 20px; background-color: #5c6ac4; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                🔍 Filter
+            </button>
+            <a href="{% url 'order_list' %}" style="display: inline-block; padding: 8px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px; margin-left: 5px;">
+                Clear
+            </a>
+        </div>
+    </form>
+</div>
+
+{% if orders %}
+    <p style="margin-bottom: 20px; color: #666;">
+        <strong>{{ orders|length }}</strong> order(s) found from Shopify
+    </p>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+            <thead>
+                <tr style="background-color: #5c6ac4; color: white;">
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Order #</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Customer</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Date</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Payment</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Fulfillment</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Total</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr style="border-bottom: 1px solid #ddd; {% if forloop.counter|divisibleby:2 %}background-color: #f9f9f9;{% endif %}">
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <strong>#{{ order.order_number }}</strong>
+                        {% if order.shopify_id %}
+                            <br><code style="background-color: #d4edda; color: #155724; padding: 2px 6px; border-radius: 3px; font-size: 10px;">{{ order.shopify_id }}</code>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        {% if order.customer %}
+                            <strong>{{ order.customer.full_name }}</strong><br>
+                            <small style="color: #666;">{{ order.email }}</small>
+                        {% else %}
+                            {{ order.email }}
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        {{ order.created_at|date:"M d, Y" }}<br>
+                        <small style="color: #666;">{{ order.created_at|time:"g:i A" }}</small>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <span style="padding: 4px 8px; border-radius: 3px; font-size: 11px; font-weight: bold;
+                            {% if order.financial_status == 'paid' %}background-color: #d4edda; color: #155724;
+                            {% elif order.financial_status == 'pending' %}background-color: #fff3cd; color: #856404;
+                            {% elif order.financial_status == 'refunded' %}background-color: #f8d7da; color: #721c24;
+                            {% else %}background-color: #e2e3e5; color: #383d41;{% endif %}">
+                            {{ order.get_financial_status_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        {% if order.fulfillment_status %}
+                            <span style="padding: 4px 8px; border-radius: 3px; font-size: 11px; font-weight: bold;
+                                {% if order.fulfillment_status == 'fulfilled' %}background-color: #d4edda; color: #155724;
+                                {% elif order.fulfillment_status == 'unfulfilled' %}background-color: #f8d7da; color: #721c24;
+                                {% else %}background-color: #fff3cd; color: #856404;{% endif %}">
+                                {{ order.get_fulfillment_status_display }}
+                            </span>
+                        {% else %}
+                            <span style="color: #999;">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <strong style="font-size: 16px;">${{ order.total_price }}</strong><br>
+                        <small style="color: #666;">{{ order.currency }}</small>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #ddd;">
+                        <a href="{% url 'order_detail' order.pk %}" style="color: #5c6ac4; text-decoration: none; font-weight: bold;">View Details →</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div style="padding: 40px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; text-align: center;">
+        <p style="font-size: 18px; margin-bottom: 10px;"><strong>No orders found.</strong></p>
+        <p>No orders are available in your Shopify store, or they don't match your filters.</p>
+    </div>
+{% endif %}
+
+<div style="margin-top: 30px;">
+    <a href="{% url 'home' %}" style="display: inline-block; padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px;">← Back to Home</a>
+</div>
+{% endblock %}
